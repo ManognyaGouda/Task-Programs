@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>TasteCraft Simple</title>
+  <style>
+    body {font-family: Arial, sans-serif;padding: 20px;background: #faf4ef;}
+h1 {color: #b3541e;text-align: center;margin-bottom: 15px;}    
+	.container {max-width: 500px;margin: auto;background: #ffffff;padding: 15px;border-radius: 8px;box-shadow: 0 0 6px #ccc;}
+    h3 {margin-top: 10px;margin-bottom: 8px;color: #333;}
+    input, textarea, button {width: 100%;padding: 8px;margin: 5px 0;border-radius: 5px;border: 1px solid #ccc;font-size: 14px;}
+    textarea {resize: vertical;min-height: 50px;}
+    button {background: #b3541e;color: white;cursor: pointer;border: none;}
+    button:hover {background: #8f4115;}
+    ul {padding-left: 18px;list-style: none;}
+    li {margin: 8px 0;background: #fff7f0;padding: 8px;border-radius: 5px;border: 1px solid #f0d3b1;font-size: 14px;}
+    .delete-btn {background: #d32f2f;color: white;padding: 3px 6px;border: none;border-radius: 5px;float: right;cursor: pointer;font-size: 12px;}
+    .small-label {font-size: 12px;color: #555;}
+    .chip display: inline-blockbackground: #ffe0b2color: #5d4037padding: 2px 6pxborder-radius: 10pxfont-size: 11pxmargin-top: 3px}
+  </style>
+</head>
+<bod
+  <h1>TasteCraft 🍲</h1>
+  <div class="container">
+    <h3>Add Recipe</h3>
+    <input id="name" placeholder="Recipe Name (e.g. Veg Pasta)">
+    <input id="category" placeholder="Category (e.g. Dinner, Snack)">
+    <input id="calories" type="number" placeholder="Calories (per serving)">
+    <textarea id="ingredients" placeholder="Ingredients (comma separated)"></textarea>
+    <button onclick="addRecipe()">Add Recipe</button>
+    <h3>Search Recipes</h3>
+    <input id="search" placeholder="Search by name, category, or ingredient" oninput="displayRecipes()">
+    <h3>Your Recipes</h3>
+    <ul id="recipeList"></ul>
+  </div>
+<script>
+  let recipes = JSON.parse(localStorage.getItem("recipes")) || [];
+  function save() {localStorage.setItem("recipes", JSON.stringify(recipes));}
+  function displayRecipes() {
+    const list = document.getElementById("recipeList");
+    const search = document.getElementById("search").value.toLowerCase();
+    list.innerHTML = "";
+    recipes
+      .filter(recipe => {
+        if (!search) return true;
+        const text =
+          (recipe.name + " " + recipe.category + " " + recipe.ingredients)
+          .toLowerCase();
+        return text.includes(search);
+      })
+      .forEach((recipe, index) => {
+        const li = document.createElement("li");
+        const ingList = recipe.ingredients
+          ? recipe.ingredients.split(",").map(i => i.trim()).filter(i => i)
+          : [];
+        li.innerHTML = `
+          <button class="delete-btn" onclick="deleteRecipe(${index})">X</button>
+          <b>${recipe.name}</b><br>
+          <span class="small-label">Category:</span> ${recipe.category || "N/A"}<br>
+          <span class="small-label">Calories:</span> ${recipe.calories || "N/A"} kcal<br>
+          <span class="small-label">Ingredients:</span> ${
+            ingList.length
+              ? ingList.map(i => `<span class="chip">${i}</span>`).join(" ")
+              : "Not specified"}`;list.appendChild(li);});}
+  function addRecipe() {
+    const name = document.getElementById("name").value.trim();
+    const category = document.getElementById("category").value.trim();
+    const calories = document.getElementById("calories").value.trim();
+    const ingredients = document.getElementById("ingredients").value.trim();
+    if (!name) {
+      alert("Please enter a recipe name.");
+      return;
+    }
+    recipes.push({ name, category, calories, ingredients });
+    save();
+    displayRecipes();
+    document.getElementById("name").value = "";
+    document.getElementById("category").value = "";
+    document.getElementById("calories").value = "";
+    document.getElementById("ingredients").value = "";}
+  function deleteRecipe(i) {recipes.splice(i, 1);save();displayRecipes()}displayRecipes();
+</script>
+</body>
+</html>
